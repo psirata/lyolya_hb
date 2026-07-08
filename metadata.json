@@ -1,0 +1,6 @@
+{
+  "name": "Поздравление для Лёли",
+  "description": "Интерактивная открытка с анимацией и конфетти",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
