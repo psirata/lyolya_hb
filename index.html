@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поздравление для Лёли</title>
+    <!-- Подключение canvas-confetti через CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <!-- Элегантный шрифт с засечками -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* Мобайл-фёрст и сброс стилей */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none; /* Запрет выделения текста при тапах */
+            -webkit-tap-highlight-color: transparent; /* Убираем подсветку при тапе на мобильных */
+        }
+
+        body, html {
+            height: 100dvh;
+            width: 100%;
+            overflow: hidden;
+            font-family: 'Playfair Display', serif;
+            background-color: #0f172a;
+            color: #fef3c7;
+            cursor: pointer;
+        }
+
+        /* Плавный, едва заметный градиент с микро-анимацией "дыхания" */
+        .background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #1e3a8a 0%, #020617 100%);
+            animation: breathe 8s ease-in-out infinite alternate;
+            z-index: 1;
+        }
+
+        @keyframes breathe {
+            0% { opacity: 0.8; transform: scale(1); }
+            100% { opacity: 1; transform: scale(1.05); }
+        }
+
+        /* Плавающие на фоне эмодзи */
+        .floating-emoji {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.15; /* 15% прозрачности */
+            pointer-events: none;
+            z-index: 1;
+            bottom: -50px;
+            animation: floatUp linear forwards;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.15; }
+            90% { opacity: 0.15; }
+            100% { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Контейнер для центрирования контента */
+        .container {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* Базовые стили для элементов шагов */
+        .step-element {
+            position: absolute;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            pointer-events: none;
+        }
+
+        /* Активный элемент (показан на экране) */
+        .step-element.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Элемент, который исчезает */
+        .step-element.exit {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+
+        /* Специфичные стили для текста */
+        .text-content {
+            font-size: 3rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: #fef3c7;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.6);
+        }
+
+        @media (min-width: 768px) {
+            .text-content {
+                font-size: 5rem;
+            }
+        }
+
+        /* Эмодзи торта */
+        .cake {
+            font-size: 6rem;
+            animation: pulse 2s infinite ease-in-out;
+            filter: drop-shadow(0 0 2px rgba(255,255,255,0.8)) drop-shadow(0 0 10px rgba(255,255,255,0.5));
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Кульминация "КУСЬ" */
+        .kus-text {
+            font-size: 5rem;
+            font-weight: 900;
+            color: transparent;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
+            letter-spacing: -2px;
+        }
+
+        @media (min-width: 768px) {
+            .kus-text {
+                font-size: 10rem;
+            }
+        }
+
+        /* Микро-вздрагивание при тапе на КУСЬ */
+        .kus-bounce {
+            animation: kus-interact 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes kus-interact {
+            0% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+            30% { transform: scale(0.6) translateY(20px) rotate(-4deg); filter: brightness(0.8); }
+            60% { transform: scale(1.5) translateY(-20px) rotate(6deg); filter: brightness(1.4) drop-shadow(0 0 50px rgba(255, 215, 0, 0.8)); }
+            80% { transform: scale(1.1) rotate(-2deg); filter: brightness(1.2); }
+            100% { transform: scale(1.2) rotate(0deg); filter: brightness(1.1); }
+        }
+
+        /* Эффект приземления (первое появление КУСЬ) */
+        .kus-land {
+            animation: land 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes land {
+            0% { opacity: 0; transform: scale(2) translateY(-50px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* Текст-подсказка */
+        .hint-text {
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            opacity: 0.3;
+            letter-spacing: 4px;
+            pointer-events: none;
+            z-index: 10;
+            font-weight: 400;
+            animation: pulse-hint 3s infinite;
+        }
+
+        @keyframes pulse-hint {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="background"></div>
+    <div id="floating-emojis-container"></div>
+    <div class="hint-text">нажми на экран</div>
+    <div class="container" id="app-container">
+        <!-- Контент будет добавляться динамически через JS -->
+    </div>
+
+    <script>
+        // --- Логика смены шагов и счетчик ---
+        
+        // Массив всех шагов. Индекс = номер шага.
+        const stages = [
+            '<div class="step-element cake">🎂</div>',               // 0
+            '<div class="step-element text-content">С каждым</div>', // 1
+            '<div class="step-element text-content">прекрасным</div>',// 2
+            '<div class="step-element text-content">днём</div>',     // 3
+            '<div class="step-element text-content">самой</div>',    // 4
+            '<div class="step-element text-content">прелестной</div>',// 5
+            '<div class="step-element text-content">Лёлии!</div>',   // 6
+        ];
+
+        let currentStep = 0;
+        let kusInteractionCount = 0; // Счетчик тапов для слова "КУСЬ"
+        const container = document.getElementById('app-container');
+        let currentElement = null;
+
+        // Инициализация (Шаг 0)
+        function init() {
+            currentStep = 0;
+            kusInteractionCount = 0;
+            container.innerHTML = stages[0];
+            currentElement = container.firstElementChild;
+            // Небольшая задержка для применения CSS transition
+            requestAnimationFrame(() => {
+                currentElement.classList.add('active');
+            });
+        }
+
+        // Функция перехода к следующему текстовому шагу (с 0 по 6)
+        function nextStep() {
+            if (currentStep < 6) {
+                // Анимация исчезновения текущего
+                currentElement.classList.remove('active');
+                currentElement.classList.add('exit');
+                
+                const oldElement = currentElement;
+                currentStep++;
+                
+                // Создание нового элемента
+                const wrapper = document.createElement('div');
+                wrapper.innerHTML = stages[currentStep];
+                const newElement = wrapper.firstElementChild;
+                container.appendChild(newElement);
+                
+                // Удаляем старый элемент после завершения анимации
+                setTimeout(() => {
+                    oldElement.remove();
+                }, 400);
+
+                // Появление нового
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        newElement.classList.add('active');
+                    });
+                });
+                currentElement = newElement;
+            } else if (currentStep === 6) {
+                // Переход к шагу 7 (Кульминация)
+                currentStep = 7;
+                currentElement.classList.remove('active');
+                currentElement.classList.add('exit');
+                
+                setTimeout(() => {
+                    currentElement.remove();
+                    // Интригующая пауза перед "КУСЬ"
+                    setTimeout(showKus, 500); 
+                }, 400);
+            }
+        }
+
+        // Функция запуска кульминации "КУСЬ"
+        function showKus() {
+            currentStep = 8; // Мы перешли в интерактивный режим "КУСЬ"
+            
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = '<div class="step-element kus-text kus-land active">КУСЬ</div>';
+            currentElement = wrapper.firstElementChild;
+            container.appendChild(currentElement);
+
+            // Взрыв конфетти (пастельные и золотые)
+            triggerGoldConfetti();
+        }
+
+        // Интерактив со словом "КУСЬ"
+        function interactKus() {
+            kusInteractionCount++;
+
+            if (kusInteractionCount <= 2) {
+                // Игривое сжатие/разжимание
+                currentElement.classList.remove('kus-land'); // убираем анимацию появления
+                currentElement.classList.remove('kus-bounce');
+                
+                // Триггерим reflow для перезапуска анимации
+                void currentElement.offsetWidth;
+                
+                currentElement.classList.add('kus-bounce');
+                
+                // Фонтанчик сердечек
+                triggerHeartFountain();
+            } else {
+                // 3-й тап: сброс к началу
+                currentElement.classList.remove('active');
+                currentElement.classList.add('exit');
+                
+                setTimeout(() => {
+                    init();
+                }, 400);
+            }
+        }
+
+        // Глобальный обработчик тапов
+        document.body.addEventListener('click', (e) => {
+            if (currentStep < 7) {
+                nextStep();
+            } else if (currentStep === 8) {
+                interactKus();
+            }
+        });
+
+        // --- Конфетти Эффекты ---
+
+        function triggerGoldConfetti() {
+            const duration = 2500;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 45, spread: 360, ticks: 100, zIndex: 9999 };
+            const colors = ['#FFD700', '#FFB6C1', '#FFFACD', '#E6E6FA', '#FFA500'];
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            // Массивный стартовый залп
+            confetti({
+                ...defaults,
+                particleCount: 150,
+                origin: { y: 0.6 },
+                colors: colors,
+                scalar: 1.5
+            });
+
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                const particleCount = 80 * (timeLeft / duration);
+                confetti({
+                    ...defaults, particleCount,
+                    origin: { x: randomInRange(0.1, 0.9), y: Math.random() - 0.2 },
+                    colors: colors,
+                    scalar: 1.2
+                });
+            }, 200);
+        }
+
+        function spawnDOMHearts() {
+            const emojis = ['💖', '❤️', '💕', '😻', '🔥', '✨'];
+            const container = document.getElementById('app-container');
+            
+            for (let i = 0; i < 30; i++) {
+                const el = document.createElement('div');
+                el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                el.style.position = 'absolute';
+                el.style.left = '50%';
+                el.style.top = '60%';
+                el.style.fontSize = `${Math.random() * 2 + 1.5}rem`;
+                el.style.pointerEvents = 'none';
+                el.style.zIndex = '10000';
+                el.style.transform = 'translate(-50%, -50%)';
+                container.appendChild(el);
+
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 150 + 50;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity - 100; // upward bias
+                const rot = Math.random() * 360 - 180;
+
+                const animation = el.animate([
+                    { transform: 'translate(-50%, -50%) scale(0.5) rotate(0deg)', opacity: 1 },
+                    { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(1.5) rotate(${rot}deg)`, opacity: 1, offset: 0.8 },
+                    { transform: `translate(calc(-50% + ${tx * 1.5}px), calc(-50% + ${ty * 1.5 + 50}px)) scale(1) rotate(${rot * 1.5}deg)`, opacity: 0 }
+                ], {
+                    duration: Math.random() * 800 + 600,
+                    easing: 'cubic-bezier(0.25, 1, 0.5, 1)',
+                    fill: 'forwards'
+                });
+
+                animation.onfinish = () => el.remove();
+            }
+        }
+
+        function triggerHeartFountain() {
+            const colors = ['#FF1493', '#FF0000', '#FF69B4', '#FFD700', '#FFA500', '#FFFFFF'];
+            
+            const commonArgs = {
+                spread: 130,
+                startVelocity: 65,
+                origin: { y: 0.6 },
+                zIndex: 9999,
+                colors: colors
+            };
+
+            // 1. Обычные частицы и фигуры (звезды, круги, квадраты)
+            confetti({
+                ...commonArgs,
+                particleCount: 60,
+                scalar: 1.2,
+                shapes: ['circle', 'square', 'star']
+            });
+
+            // 2. Гарантированные DOM-эмодзи (решает проблему неработающих canvas-эмодзи)
+            spawnDOMHearts();
+        }
+
+        // --- Фоновые эмодзи ---
+        function spawnFloatingEmoji() {
+            const emojis = ['💖', '✨', '🥰', '🌸', '🥂', '💕', '🎂', '🥳'];
+            const container = document.getElementById('floating-emojis-container');
+            const el = document.createElement('div');
+            el.className = 'floating-emoji';
+            el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            
+            // Рандомизация позиции, размера и времени
+            const left = Math.random() * 100;
+            const duration = Math.random() * 5 + 7; // 7-12 секунд
+            const size = Math.random() * 1.5 + 1; // 1-2.5 rem
+            
+            el.style.left = `${left}%`;
+            el.style.animationDuration = `${duration}s`;
+            el.style.fontSize = `${size}rem`;
+            
+            container.appendChild(el);
+            
+            // Удаляем элемент после завершения анимации
+            setTimeout(() => {
+                if (el.parentNode) el.parentNode.removeChild(el);
+            }, duration * 1000);
+        }
+
+        // Запускаем появление эмодзи каждые 800мс
+        setInterval(spawnFloatingEmoji, 800);
+
+        // Запуск
+        init();
+    </script>
+</body>
+</html>
+
